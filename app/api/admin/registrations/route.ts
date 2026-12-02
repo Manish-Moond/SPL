@@ -7,7 +7,7 @@ const supabase = createClient(supabaseUrl, supabaseSecretKey);
 
 // Simple password authentication - STRONGLY RECOMMENDED: Set ADMIN_PASSWORD in .env.local
 // Default password (change immediately in production):
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Adm!n@2024#Secure$Dashboard&SLP';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'GstiZ2IiSV99qwv_FLrLLv8E';
 
 export async function GET(request: Request) {
     try {

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Loader2, Lock } from 'lucide-react';
+import { Loader2, Lock, Search, X } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface Player {
@@ -41,6 +41,8 @@ export default function PlayerInfoPage() {
     const [bidPrice, setBidPrice] = useState(BID_START);
     const [isSavingStatus, setIsSavingStatus] = useState(false);
     const [showConfetti, setShowConfetti] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [isSearchOpen, setIsSearchOpen] = useState(false);
 
     const getBidKey = (playerId: number) => `slp.players.bid.${playerId}`;
     const getBidStep = (price: number) => {
@@ -55,6 +57,25 @@ export default function PlayerInfoPage() {
     );
     const isSold = selectedPlayer?.player_status === 'sold';
     const isUnsold = selectedPlayer?.player_status === 'unsold';
+
+    const searchResults = useMemo(() => {
+        const query = searchQuery.trim().toLowerCase();
+        if (!query) return [];
+        return players
+            .map((player, index) => ({ player, index }))
+            .filter(({ player }) =>
+                [player.full_name, player.email, player.phone, player.city, player.role_type]
+                    .filter(Boolean)
+                    .some((value) => String(value).toLowerCase().includes(query))
+            )
+            .slice(0, 8);
+    }, [players, searchQuery]);
+
+    const selectPlayer = (index: number) => {
+        setCurrentIndex(index);
+        setSearchQuery('');
+        setIsSearchOpen(false);
+    };
 
     const showPrevious = () => {
         if (!players.length) return;
@@ -170,6 +191,12 @@ export default function PlayerInfoPage() {
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
+            if (
+                event.target instanceof HTMLInputElement ||
+                event.target instanceof HTMLTextAreaElement
+            ) {
+                return;
+            }
             if (event.key === 'Escape') {
                 router.push('/players');
                 return;
@@ -323,15 +350,19 @@ export default function PlayerInfoPage() {
 
     if (!isAuthenticated) {
         return (
-            <div className="min-h-screen bg-slate-950 text-white">
-                <div className="flex min-h-screen items-center justify-center px-4">
+            <div className="relative min-h-screen overflow-hidden bg-[#050505] text-white">
+                <div className="pointer-events-none absolute inset-0">
+                    <div className="absolute -left-24 top-10 h-72 w-72 rounded-full bg-[#FF6B00]/20 blur-3xl" />
+                    <div className="absolute bottom-10 right-10 h-80 w-80 rounded-full bg-[#FF6B00]/10 blur-3xl" />
+                </div>
+                <div className="relative z-10 flex min-h-screen items-center justify-center px-4">
                     <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur">
                         <div className="flex flex-col items-center text-center">
-                            <div className="mb-4 rounded-full bg-white/10 p-3">
-                                <Lock className="h-8 w-8 text-white" />
+                            <div className="mb-4 rounded-full bg-[#FF6B00]/15 p-3">
+                                <Lock className="h-8 w-8 text-[#FF6B00]" />
                             </div>
                             <h1 className="text-2xl font-semibold text-white">Players Access</h1>
-                            <p className="mt-2 text-sm text-slate-300">
+                            <p className="mt-2 text-sm text-neutral-400">
                                 Enter password to continue
                             </p>
                         </div>
@@ -341,12 +372,12 @@ export default function PlayerInfoPage() {
                                 placeholder="Enter password"
                                 value={password}
                                 onChange={(event) => setPassword(event.target.value)}
-                                className="bg-white/10 border-white/20 text-white placeholder:text-slate-400"
+                                className="bg-white/10 border-white/20 text-white placeholder:text-neutral-500"
                                 required
                             />
                             <Button
                                 type="submit"
-                                className="w-full bg-white text-slate-900 hover:bg-slate-100"
+                                className="w-full bg-[#FF6B00] text-white hover:bg-[#e55f00]"
                                 disabled={isAuthLoading}
                             >
                                 {isAuthLoading ? (
@@ -367,30 +398,114 @@ export default function PlayerInfoPage() {
 
     if (isLoading || !selectedPlayer) {
         return (
-            <div className="min-h-screen bg-slate-950 text-white">
+            <div className="min-h-screen bg-[#050505] text-white">
                 <div className="flex min-h-screen items-center justify-center">
-                    <Loader2 className="h-10 w-10 animate-spin text-slate-400" />
+                    <Loader2 className="h-10 w-10 animate-spin text-[#FF6B00]" />
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-slate-950 text-white">
-            <div className="relative h-screen w-screen overflow-hidden rounded-none bg-slate-950 text-white shadow-2xl">
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,#1e293b_0%,#0f172a_45%,#020617_100%)] opacity-90" />
-                <div className="relative z-10 grid h-full items-center gap-12 px-12 py-10 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="min-h-screen bg-[#050505] text-white">
+            <div className="relative h-screen w-screen overflow-hidden rounded-none bg-[#050505] text-white shadow-2xl">
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,107,0,0.18)_0%,#050505_55%)]" />
+                <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-[#FF6B00]/20 blur-3xl" />
+                <div className="pointer-events-none absolute bottom-10 right-10 h-80 w-80 rounded-full bg-[#FF6B00]/10 blur-3xl" />
+
+                <div className="absolute left-1/2 top-5 z-30 w-full max-w-xl -translate-x-1/2 px-4">
+                    <div className="relative">
+                        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#FF6B00]" />
+                        <input
+                            type="text"
+                            value={searchQuery}
+                            onChange={(event) => {
+                                setSearchQuery(event.target.value);
+                                setIsSearchOpen(true);
+                            }}
+                            onFocus={() => setIsSearchOpen(true)}
+                            onKeyDown={(event) => {
+                                if (event.key === 'Enter' && searchResults.length > 0) {
+                                    event.preventDefault();
+                                    selectPlayer(searchResults[0].index);
+                                }
+                                if (event.key === 'Escape') {
+                                    setSearchQuery('');
+                                    setIsSearchOpen(false);
+                                }
+                            }}
+                            placeholder="Search player by name, phone, email or city..."
+                            className="w-full rounded-full border border-[#FF6B00]/40 bg-black/70 py-3 pl-12 pr-11 text-sm text-white shadow-[0_0_30px_rgba(255,107,0,0.15)] outline-none backdrop-blur placeholder:text-neutral-500 focus:border-[#FF6B00] focus:ring-2 focus:ring-[#FF6B00]/30"
+                            aria-label="Search player"
+                        />
+                        {searchQuery && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setSearchQuery('');
+                                    setIsSearchOpen(false);
+                                }}
+                                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-neutral-400 hover:text-[#FF6B00]"
+                                aria-label="Clear search"
+                            >
+                                <X className="h-4 w-4" />
+                            </button>
+                        )}
+                    </div>
+
+                    {isSearchOpen && searchQuery.trim() && (
+                        <div className="mt-2 max-h-80 overflow-y-auto rounded-2xl border border-[#FF6B00]/30 bg-black/90 p-2 shadow-2xl backdrop-blur">
+                            {searchResults.length === 0 ? (
+                                <p className="px-3 py-2 text-sm text-neutral-400">No player found</p>
+                            ) : (
+                                searchResults.map(({ player, index }) => (
+                                    <button
+                                        key={`${player.id ?? player.email}-${index}`}
+                                        type="button"
+                                        onClick={() => selectPlayer(index)}
+                                        className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[#FF6B00]/15 ${
+                                            index === currentIndex ? 'bg-[#FF6B00]/15' : ''
+                                        }`}
+                                    >
+                                        <span className="min-w-0">
+                                            <span className="block truncate font-semibold text-white">
+                                                #{index + 1} {player.full_name}
+                                            </span>
+                                            <span className="block truncate text-xs uppercase tracking-wider text-neutral-400">
+                                                {(player.role_type || 'Player').replace(/_/g, ' ')}
+                                                {player.city ? ` • ${player.city}` : ''}
+                                                {player.phone ? ` • ${player.phone}` : ''}
+                                            </span>
+                                        </span>
+                                        {player.player_status === 'sold' && (
+                                            <span className="shrink-0 rounded-full bg-red-500/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-red-300">
+                                                Sold
+                                            </span>
+                                        )}
+                                        {player.player_status === 'unsold' && (
+                                            <span className="shrink-0 rounded-full bg-slate-500/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-slate-300">
+                                                Unsold
+                                            </span>
+                                        )}
+                                    </button>
+                                ))
+                            )}
+                        </div>
+                    )}
+                </div>
+
+                <div className="relative z-10 grid h-full items-center gap-12 px-12 py-10 pt-24 lg:grid-cols-[1.15fr_0.85fr]">
                     <div className="space-y-10">
                         <div className="space-y-3">
                             <div className="text-xs font-semibold uppercase tracking-[0.5em] text-slate-300">
                                 Super Premier League 2026
                             </div>
-                            <div className="h-px w-24 bg-[#d6b15b]" />
+                            <div className="h-px w-24 bg-[#FF6B00]" />
                         </div>
 
                         <div className="space-y-4">
                             <div className="flex flex-wrap items-center gap-4">
-                                <div className="text-5xl font-semibold uppercase tracking-[0.12em] text-[#d6b15b]">
+                                <div className="text-5xl font-semibold uppercase tracking-[0.12em] text-[#FF6B00]">
                                     {selectedPlayer.full_name}
                                 </div>
                                 {isSold && (
@@ -432,7 +547,7 @@ export default function PlayerInfoPage() {
 
                     <div className="flex h-full items-center justify-center">
                         <div className="relative w-full max-w-lg overflow-hidden rounded-[32px] border border-white/10 bg-white/5 p-6 shadow-2xl backdrop-blur">
-                            <div className="absolute inset-0 rounded-[32px] border-2 border-[#d6b15b]/60" />
+                            <div className="absolute inset-0 rounded-[32px] border-2 border-[#FF6B00]/60" />
                             <div className="relative overflow-hidden rounded-2xl bg-white">
                                 {selectedPlayer.photo_url ? (
                                     <>

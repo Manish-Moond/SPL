@@ -6,7 +6,7 @@ const supabase = createClient(supabaseUrl, supabaseSecretKey);
 
 export async function GET(request: Request) {
     try {
-        const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Adm!n@2024#Secure$Dashboard&SLP';
+        const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'GstiZ2IiSV99qwv_FLrLLv8E';
         const authHeader = request.headers.get('authorization');
         const url = new URL(request.url);
         const password = url.searchParams.get('password') || authHeader?.replace('Bearer ', '');

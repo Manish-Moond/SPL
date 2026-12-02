@@ -49,7 +49,10 @@ export default function DashboardPage() {
         const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
-            throw new Error(data.error || 'Invalid password');
+            if (response.status === 401) {
+                throw new Error('Invalid password');
+            }
+            throw new Error(data.error || 'Failed to load dashboard');
         }
 
         localStorage.setItem(AUTH_STORAGE_KEY, authPassword);
@@ -69,7 +72,8 @@ export default function DashboardPage() {
             await loginWithPassword(password);
         } catch (error) {
             console.error('Login error:', error);
-            toast.error('Invalid password');
+            const message = error instanceof Error ? error.message : 'Login failed';
+            toast.error(message === 'Unauthorized' ? 'Invalid password' : message);
         } finally {
             setIsLoading(false);
         }
