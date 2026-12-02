@@ -59,15 +59,11 @@ export default function PlayerInfoPage() {
     const isUnsold = selectedPlayer?.player_status === 'unsold';
 
     const searchResults = useMemo(() => {
-        const query = searchQuery.trim().toLowerCase();
-        if (!query) return [];
+        const query = searchQuery.trim();
+        if (!query || !/^\d+$/.test(query)) return [];
         return players
             .map((player, index) => ({ player, index }))
-            .filter(({ player }) =>
-                [player.full_name, player.email, player.phone, player.city, player.role_type]
-                    .filter(Boolean)
-                    .some((value) => String(value).toLowerCase().includes(query))
-            )
+            .filter(({ player }) => player.id != null && String(player.id).startsWith(query))
             .slice(0, 8);
     }, [players, searchQuery]);
 
@@ -418,9 +414,10 @@ export default function PlayerInfoPage() {
                         <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#FF6B00]" />
                         <input
                             type="text"
+                            inputMode="numeric"
                             value={searchQuery}
                             onChange={(event) => {
-                                setSearchQuery(event.target.value);
+                                setSearchQuery(event.target.value.replace(/\D/g, ''));
                                 setIsSearchOpen(true);
                             }}
                             onFocus={() => setIsSearchOpen(true)}
@@ -434,9 +431,9 @@ export default function PlayerInfoPage() {
                                     setIsSearchOpen(false);
                                 }
                             }}
-                            placeholder="Search player by name, phone, email or city..."
+                            placeholder={`Search by Player ID (1 to ${players.length || 163})...`}
                             className="w-full rounded-full border border-[#FF6B00]/40 bg-black/70 py-3 pl-12 pr-11 text-sm text-white shadow-[0_0_30px_rgba(255,107,0,0.15)] outline-none backdrop-blur placeholder:text-neutral-500 focus:border-[#FF6B00] focus:ring-2 focus:ring-[#FF6B00]/30"
-                            aria-label="Search player"
+                            aria-label="Search player by ID"
                         />
                         {searchQuery && (
                             <button
@@ -456,7 +453,9 @@ export default function PlayerInfoPage() {
                     {isSearchOpen && searchQuery.trim() && (
                         <div className="mt-2 max-h-80 overflow-y-auto rounded-2xl border border-[#FF6B00]/30 bg-black/90 p-2 shadow-2xl backdrop-blur">
                             {searchResults.length === 0 ? (
-                                <p className="px-3 py-2 text-sm text-neutral-400">No player found</p>
+                                <p className="px-3 py-2 text-sm text-neutral-400">
+                                    No player with ID {searchQuery} (enter 1 to {players.length || 163})
+                                </p>
                             ) : (
                                 searchResults.map(({ player, index }) => (
                                     <button
@@ -469,7 +468,7 @@ export default function PlayerInfoPage() {
                                     >
                                         <span className="min-w-0">
                                             <span className="block truncate font-semibold text-white">
-                                                #{index + 1} {player.full_name}
+                                                #{player.id ?? index + 1} {player.full_name}
                                             </span>
                                             <span className="block truncate text-xs uppercase tracking-wider text-neutral-400">
                                                 {(player.role_type || 'Player').replace(/_/g, ' ')}
