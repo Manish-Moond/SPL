@@ -477,12 +477,12 @@ export default function PlayerInfoPage() {
                                             </span>
                                         </span>
                                         {player.player_status === 'sold' && (
-                                            <span className="shrink-0 rounded-full bg-red-500/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-red-300">
+                                            <span className="shrink-0 rounded-full bg-green-500/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-green-300">
                                                 Sold
                                             </span>
                                         )}
                                         {player.player_status === 'unsold' && (
-                                            <span className="shrink-0 rounded-full bg-slate-500/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-slate-300">
+                                            <span className="shrink-0 rounded-full bg-red-500/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-red-300">
                                                 Unsold
                                             </span>
                                         )}
@@ -508,12 +508,12 @@ export default function PlayerInfoPage() {
                                     {selectedPlayer.full_name}
                                 </div>
                                 {isSold && (
-                                    <span className="rounded-full border border-red-400/70 bg-red-500/20 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.25em] text-red-300">
+                                    <span className="rounded-full border border-green-400/70 bg-green-500/20 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.25em] text-green-300">
                                         Sold
                                     </span>
                                 )}
                                 {isUnsold && (
-                                    <span className="rounded-full border border-slate-500/70 bg-slate-500/20 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.25em] text-slate-300">
+                                    <span className="rounded-full border border-red-400/70 bg-red-500/20 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.25em] text-red-300">
                                         Unsold
                                     </span>
                                 )}
@@ -558,7 +558,7 @@ export default function PlayerInfoPage() {
                                         <img
                                             src={selectedPlayer.photo_url}
                                             alt={selectedPlayer.full_name}
-                                            className={`h-[70vh] w-full object-contain bg-white ${isSold ? 'grayscale opacity-70' : ''}`}
+                                            className={`h-[70vh] w-full object-contain bg-white ${isSold || isUnsold ? 'grayscale opacity-70' : ''}`}
                                             onLoad={() => setIsPhotoLoading(false)}
                                             onError={() => setIsPhotoLoading(false)}
                                         />
@@ -570,8 +570,15 @@ export default function PlayerInfoPage() {
                                 )}
                                 {isSold && (
                                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35">
-                                        <div className="-rotate-12 rounded-md border-4 border-red-500 bg-red-500/10 px-8 py-3 text-5xl font-black tracking-[0.35em] text-red-500 shadow-lg">
+                                        <div className="-rotate-12 rounded-md border-4 border-green-500 bg-green-500/10 px-8 py-3 text-5xl font-black tracking-[0.35em] text-green-500 shadow-lg">
                                             SOLD
+                                        </div>
+                                    </div>
+                                )}
+                                {isUnsold && (
+                                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35">
+                                        <div className="-rotate-12 rounded-md border-4 border-red-500 bg-red-500/10 px-8 py-3 text-5xl font-black tracking-[0.35em] text-red-500 shadow-lg">
+                                            UNSOLD
                                         </div>
                                     </div>
                                 )}
